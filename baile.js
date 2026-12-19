@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const BEATS_PER_SECOND = 130 / 60;
+const FEVER_COLOR = new THREE.Color(0xff8a2a);
 const COLORS = { pink: 0xff2e93, cyan: 0x19d3ff, yellow: 0xffd21f, green: 0x35e06f };
 const STREET_LAMP = 0xff9a3d;
 
@@ -54,7 +54,7 @@ function addInstances(parent, geometry, material, items) {
 }
 
 export function buildBaile(scene) {
-  const animated = { beams: [], crowd: [], cones: null, drawPanel: null };
+  const animated = { beams: [], crowd: [], cones: null, drawPanel: null, lights: [], halo: null };
 
   // ---------- Sky ----------
 
@@ -518,6 +518,8 @@ export function buildBaile(scene) {
       transparent: true,
     });
 
+    animated.halo = haloMaterial;
+
     const concrete = new THREE.MeshLambertMaterial({ color: 0x6a655f });
     const poles = [];
     const arms = [];
@@ -738,10 +740,21 @@ export function buildBaile(scene) {
   buildCrowd();
   buildLights();
 
+  // Remember how every light looks normally, so a flare can return to it.
+  scene.traverse((light) => {
+    if (light.isLight) animated.lights.push({ light, intensity: light.intensity, color: light.color.clone() });
+  });
+
   const target = new THREE.Vector3();
-  return function animateBaile(time) {
-    const beat = time * BEATS_PER_SECOND;
+  // `flare` goes from 0 (normal) to 1 (fever: brighter and warmer).
+  return function animateBaile(time, beat, flare = 0) {
     const pulse = Math.pow(1 - (beat % 1), 3);
+
+    for (const { light, intensity, color } of animated.lights) {
+      light.intensity = intensity * (1 + flare * (0.55 + pulse * 0.35));
+      light.color.copy(color).lerp(FEVER_COLOR, flare * 0.4);
+    }
+    animated.halo.color.setScalar(1 + flare * 0.8);
 
     animated.cones.position.z = pulse * 0.06;
     animated.drawPanel(beat);
@@ -756,7 +769,10 @@ export function buildBaile(scene) {
         aim[2] + Math.cos(time * 0.5 + phase) * swing[2]
       );
       if (light) light.target.position.copy(target);
-      if (shaft) shaft.lookAt(target);
+      if (shaft) {
+        shaft.lookAt(target);
+        shaft.material.opacity = 0.1 + flare * 0.14;
+      }
     }
   };
 }
