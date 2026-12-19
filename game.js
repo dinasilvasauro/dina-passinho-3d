@@ -168,6 +168,20 @@ export function createGame({ audio, onStart, onMiss, onEnd }) {
     if (document.hidden && state === 'playing') audio.pause();
   });
 
+  // ---------- Fever sting ----------
+
+  const sting = new Audio('assets/fever-time.mp3');
+  sting.preload = 'auto';
+  // The speaker button mutes the song; keep the sting in step, even mid-play.
+  sting.muted = audio.muted;
+  audio.addEventListener('volumechange', () => { sting.muted = audio.muted; });
+
+  function playSting() {
+    // Stay silent when muted, and never restart one that is still playing.
+    if (audio.muted || (!sting.paused && !sting.ended)) return;
+    sting.play()?.catch((error) => console.warn('Fever sting did not play:', error));
+  }
+
   // ---------- Judging ----------
 
   const inFever = () => feverUntil >= 0;
@@ -210,6 +224,7 @@ export function createGame({ audio, onStart, onMiss, onEnd }) {
     if (!inFever() && ++streak >= FEVER_STREAK) {
       streak = 0;
       feverUntil = time + FEVER_SECONDS;
+      playSting();
     }
     refreshFever();
     refreshScore();
