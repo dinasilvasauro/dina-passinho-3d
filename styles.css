@@ -1,0 +1,240 @@
+:root {
+  --night: #0b0716;
+  --panel: #171029;
+  --line: #4a3a70;
+  --text: #f6f1ff;
+  --muted: #bcb0d6;
+  --yellow: #ffd21f;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Allows scrolling and pinching, but not double-tap zoom. */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--night);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.header {
+  padding: calc(14px + env(safe-area-inset-top)) 16px 10px;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  color: var(--yellow);
+  font-family: "Bowlby One", Impact, "Arial Black", sans-serif;
+  font-size: clamp(1.5rem, 7.2vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-wrap: balance;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+#viewer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#viewer:active {
+  cursor: grabbing;
+}
+
+.status {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 14px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: var(--panel);
+  text-align: center;
+  pointer-events: none;
+}
+
+.status:empty {
+  display: none;
+}
+
+.controls {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 0 calc(14px + env(safe-area-inset-bottom));
+}
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+button {
+  min-height: 44px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.play {
+  flex: none;
+  min-width: 112px;
+  min-height: 48px;
+  border: 0;
+  background: var(--yellow);
+  color: var(--night);
+}
+
+.play:active {
+  background: #e6b800;
+}
+
+.play:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* The clip row scrolls inside itself, so the page never grows sideways. */
+.clips {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 4px 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.clips::-webkit-scrollbar {
+  display: none;
+}
+
+.clips button {
+  flex: none;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.clips button[aria-pressed="true"] {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.noscript {
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+}
+
+@media (min-width: 760px) {
+  .controls-row {
+    justify-content: center;
+  }
+
+  .clips {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Phones held sideways: give the height back to the stage. */
+@media (max-height: 480px) {
+  .header {
+    padding-top: calc(6px + env(safe-area-inset-top));
+    padding-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  .header p {
+    margin-top: 0;
+    font-size: 0.8125rem;
+  }
+
+  .stage {
+    min-height: 120px;
+  }
+
+  .controls {
+    display: flex;
+    max-width: none;
+    padding-top: 4px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .clips {
+    flex: 1;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    min-width: 0;
+    margin-top: 0;
+  }
+}

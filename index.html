@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dina Passinho 3D</title>
+  <meta name="description" content="A 3D character dancing passinho, the Rio funk dance, on a baile stage.">
+  <meta name="theme-color" content="#0b0716">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b0716'/><circle cx='16' cy='16' r='10' fill='%23ffd21f'/><circle cx='16' cy='16' r='4' fill='%230b0716'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="header">
+    <h1>Dina Passinho 3D</h1>
+    <p>This robot is a stand-in. The final Dina model is coming soon.</p>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="viewer" role="img" aria-label="3D character on a funk party stage. Drag to rotate, pinch or scroll to zoom."></canvas>
+    <p class="status" id="status" role="status">Loading the dancer…</p>
+  </main>
+
+  <section class="controls" aria-label="Dance controls">
+    <div class="controls-row">
+      <button class="play" id="play" type="button" disabled>Play</button>
+      <p class="hint">Drag to rotate, pinch to zoom</p>
+    </div>
+    <div class="clips" id="clips" role="group" aria-label="Choose a move" hidden></div>
+  </section>
+
+  <noscript><p class="noscript">Turn on JavaScript to see the 3D stage.</p></noscript>
+  <script type="module" src="app.js" onerror="document.getElementById('status').textContent='The 3D viewer could not load. Check your connection and reload the page.'"></script>
+</body>
+</html>
