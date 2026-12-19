@@ -153,8 +153,12 @@ export function createGame({ audio, onStart, onMiss, onEnd }) {
   }
 
   overlay.addEventListener('click', () => {
-    if (state === 'ready') start();
-    else if (state === 'paused') resume();
+    if (state === 'ready') {
+      // Misses are judged outside any tap, and iOS may only let a sound play
+      // there if its element was first loaded or played during one.
+      lostSound.load();
+      start();
+    } else if (state === 'paused') resume();
   });
   $('again').addEventListener('click', start);
   audio.addEventListener('ended', finish);
@@ -180,6 +184,19 @@ export function createGame({ audio, onStart, onMiss, onEnd }) {
     // Stay silent when muted, and never restart one that is still playing.
     if (audio.muted || (!sting.paused && !sting.ended)) return;
     sting.play()?.catch((error) => console.warn('Fever sting did not play:', error));
+  }
+
+  // ---------- Fever lost ----------
+
+  // The crowd reacts when a miss cuts Fever Time short.
+  const lostSound = new Audio('assets/fever-lost.mp3');
+  lostSound.preload = 'auto';
+  lostSound.muted = audio.muted;
+  audio.addEventListener('volumechange', () => { lostSound.muted = audio.muted; });
+
+  function playLostSound() {
+    if (audio.muted || (!lostSound.paused && !lostSound.ended)) return;
+    lostSound.play()?.catch((error) => console.warn('Fever lost sound did not play:', error));
   }
 
   // ---------- Judging ----------
@@ -232,11 +249,14 @@ export function createGame({ audio, onStart, onMiss, onEnd }) {
   }
 
   function judgeMiss(note, silent = false) {
+    // A slow frame can judge a miss that landed after Fever had already run out.
+    const lostFever = inFever() && note.time + HIT_WINDOW < feverUntil;
     note.judged = true;
     counts.Miss++;
     combo = streak = 0;
     feverUntil = -1;
     if (silent) return;
+    if (lostFever) playLostSound();
     refreshFever();
     refreshScore();
     showJudgment('Miss');
